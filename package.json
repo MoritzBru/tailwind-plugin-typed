@@ -49,6 +49,7 @@
     "dev:tw:4": "npm run dev --workspace=demos/tailwind4 -- --open",
     "dev": "concurrently -c auto npm:dev:*",
     "build": "vite build",
+    "test": "npm run build && node --test test/plugin.test.js",
     "lint": "eslint .",
     "publint": "publint .",
     "prepublishOnly": "npm run build",
