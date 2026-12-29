@@ -178,6 +178,8 @@ There are utilities `typed-caret-color`, `typed-caret-width` and `typed-caret-sp
 The delimiter can be escaped with a backslash `\` in front of it. Then it will be typed out normally.
 If other [reserved characters](https://tailwindcss.com/docs/adding-custom-styles#resolving-ambiguities) (e.g. colon `:`) should be typed, the whole arbitrary value can be wrapped in backticks `` ` `` which will be removed automatically
 
+Tailwind v4's source scanner skips arbitrary values with unmatched single or double quotes. For contractions, use a typographic apostrophe as in `typed-[it’s]`.
+
 ```html
 <p class="typed-[`semi:_true\;;semi:_false\;`] typed-caret"></p>
 ```

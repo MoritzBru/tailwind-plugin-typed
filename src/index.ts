@@ -23,6 +23,10 @@ const defaultOptions: Required<Options> = {
 
 const ZERO_WIDTH_SPACE = '\u200B';
 
+function escapeContent(value: string) {
+  return value.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+}
+
 export default plugin.withOptions<Options>(
   (options) =>
     ({ addComponents, matchComponents, matchUtilities, theme }) => {
@@ -39,21 +43,24 @@ export default plugin.withOptions<Options>(
               .replace(/`$/, '') // if text ends with a backtick ` remove it
               .split(new RegExp(`(?<!\\\\)${optionsWithDefaults.delimiter}`)) // split on not escaped delimiter
               .map((string) => string.replaceAll(`\\${optionsWithDefaults.delimiter}`, optionsWithDefaults.delimiter)); // replace escaped delimiter with plain delimiter
-            const altString = strings.join(`${optionsWithDefaults.delimiter} `);
+            const altString = escapeContent(strings.join(`${optionsWithDefaults.delimiter} `));
+            const words = strings.map((string) => [...string]);
 
-            const durations = strings.map((string) => string.length * (optionsWithDefaults.typeLetterDuration + optionsWithDefaults.deleteLetterDuration) + optionsWithDefaults.pauseAfterWordDuration + optionsWithDefaults.pauseAfterDeletionDuration);
+            const durations = words.map((word) => word.length * (optionsWithDefaults.typeLetterDuration + optionsWithDefaults.deleteLetterDuration) + optionsWithDefaults.pauseAfterWordDuration + optionsWithDefaults.pauseAfterDeletionDuration);
             const durationsCummulative = durations.map((_dur, durIdx) => arraySum(durations.slice(0, durIdx + 1)));
             const duration = arraySum(durations);
 
             const keyframesArray: [string, CssInJs][] = [];
-            strings.forEach((string, stringIdx) => {
-              [...string].forEach((_char, charIdx) => {
-                const isLastString = stringIdx + 1 === strings.length;
-                const isLastChar = charIdx + 1 === string.length;
+            words.forEach((word, stringIdx) => {
+              let prefix = '';
+              word.forEach((char, charIdx) => {
+                prefix += escapeContent(char);
+                const isLastString = stringIdx + 1 === words.length;
+                const isLastChar = charIdx + 1 === word.length;
 
                 const durationType = (durationsCummulative[stringIdx - 1] || 0) + (charIdx * optionsWithDefaults.typeLetterDuration);
-                const durationDelete = (durationsCummulative[stringIdx - 1] || 0) + (string.length * optionsWithDefaults.typeLetterDuration) + optionsWithDefaults.pauseAfterWordDuration + ((string.length - charIdx) * optionsWithDefaults.deleteLetterDuration);
-                const keyframe: [string, CssInJs] = [[getPercentage(durationType, duration), getPercentage(durationDelete, duration)].join(), { content: `"${string.slice(0, charIdx + 1)}" / "${altString}"` }];
+                const durationDelete = (durationsCummulative[stringIdx - 1] || 0) + (word.length * optionsWithDefaults.typeLetterDuration) + optionsWithDefaults.pauseAfterWordDuration + ((word.length - charIdx) * optionsWithDefaults.deleteLetterDuration);
+                const keyframe: [string, CssInJs] = [[getPercentage(durationType, duration), getPercentage(durationDelete, duration)].join(), { content: `"${prefix}" / "${altString}"` }];
                 keyframesArray.push(keyframe);
 
                 // insert pause after last char of string
